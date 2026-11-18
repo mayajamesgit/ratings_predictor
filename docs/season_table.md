@@ -1,6 +1,6 @@
 # Season-level table: choices for the report
 
-Code: `src/season_table.py` (`build_season_table`). Output: one row per (series, season).
+Code: `src/season_table.py`. Run `python scripts/build_season_table.py` from the project folder. Output: `data/processed/seasons.csv`, one row per (series, season).
 
 | Choice | Value | Why |
 |---|---|---|
@@ -38,4 +38,4 @@ Open points for the group:
 - 490 seasons have over 50 episodes (daily shows, soaps). They may behave differently and could be filtered out.
 - 353 seasons started in 2026 and may still be airing, so their ratings may be incomplete. Consider dropping a series' latest season if it's still airing.
 
-`build_season_table(..., report={})` fills the dict with how many rows or series each step removed, for the data section of the report.
+The script prints how many rows each step removes.
