@@ -1,4 +1,14 @@
-.venv/
-__pycache__/
-.pytest_cache/
+# Data is downloaded by scripts
 data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
