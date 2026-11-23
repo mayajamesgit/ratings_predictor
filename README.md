@@ -11,10 +11,10 @@ pip install -r requirements.txt
 Run every command from the project folder, in this order. Data is never committed.
 
 ```bash
-python -m src.download_imdb             # IMDb files into data/raw/ (~1.5 GB)
-python scripts/build_season_table.py    # data/processed/seasons.csv (see docs/season_table.md)
-python -m src.load_imdb                 # crew and cast tables for content features
-python -m src.fetch_tvmaze              # TVmaze summaries, status, season dates (~1 hour, resumable)
+python3 -m src.download_imdb             # IMDb files into data/raw/ (~1.5 GB)
+python3 scripts/build_season_table.py    # data/processed/seasons.csv (see docs/season_table.md)
+python3 -m src.load_imdb                 # crew and cast tables for content features
+python3 -m src.fetch_tvmaze              # TVmaze summaries, status, season dates (~1 hour, resumable)
 ```
 
 ## Data sources
