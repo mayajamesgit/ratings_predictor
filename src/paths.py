@@ -10,7 +10,7 @@ TVMAZE_CACHE_DIR = RAW_DIR / "tvmaze"
 
 IMDB_FILES = [
     "title.basics.tsv.gz",
-    "title.episodes.tsv.gz",
+    "title.episode.tsv.gz",
     "title.ratings.tsv.gz",
     "title.crew.tsv.gz",
     "title.principals.tsv.gz",
