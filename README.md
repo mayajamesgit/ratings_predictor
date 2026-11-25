@@ -16,6 +16,15 @@ python3 scripts/build_season_table.py    # data/processed/seasons.csv (see docs/
 python3 -m src.load_imdb                 # crew and cast tables for content features
 python3 -m src.fetch_tvmaze              # TVmaze summaries, status, season dates (~1 hour, resumable)
 ```
+**Shared data.** So that everyone uses identical data, `shared/seasons.csv` and
+`shared/content_features.csv` are committed (built from the IMDb files downloaded on
+2026-11-22 and TVmaze data fetched on 2026-11-23). Copy them into `data/processed/`
+instead of rebuilding:
+
+    mkdir -p data/processed
+    cp shared/*.csv data/processed/
+
+Only rebuild them if the whole group agrees, because that changes the shared split.
 
 ## Examples and M0 baseline
 
