@@ -19,25 +19,33 @@ python3 -m src.fetch_tvmaze              # TVmaze summaries, status, season date
 
 ## Examples and M0 baseline
 
-After building `data/processed/seasons.csv`, run the baseline from the project folder.
+After building `data/processed/seasons.csv`, run the baseline from the project folder
+using the shared split:
 
 ```bash
-python3 -m src.examples
+python3 -m src.examples --series-split splits/series_split.csv
 ```
 
 Each example uses the mean ratings of seasons 1 through N to predict season N+1.
 M0 predicts the rating of season N. The command writes `series_split.csv`,
-`m0_predictions.csv` and `m0_metrics.json` to `data/processed/`. The default
-split is approximately 70% train, 15% validation and 15% test by series, using
-seed 42. It should be generated from the agreed season table.
+`m0_predictions.csv` and `m0_metrics.json` to `data/processed/`.
 
-Reruns reuse `series_split.csv` in the output directory. To use a copy shared by
-the team, pass `--series-split PATH`. If the team agrees to replace the split,
-run `python3 -m src.examples --regenerate-split`.
+**Shared split.** `splits/series_split.csv` is committed to the repo so that everyone
+trains and tests on exactly the same series. It assigns about 70% of series to train,
+15% to validation and 15% to test, using seed 42, and was generated from the season
+table built from the IMDb files downloaded on 2026-11-22. Every model (M0, M1, M2 and
+the continuation classifier) must use this file. Do not regenerate it unless the whole
+group agrees, because that changes the test set.
 
-Use `build_examples` from `src.examples` to build regression inputs. Join the shared
-`series_split.csv` by `series_id` for every model. Match predictions by
+Use `build_examples` from `src.examples` to build regression inputs. Join
+`splits/series_split.csv` by `series_id` for every model. Match predictions by
 `(series_id, target_season)` when comparing model errors.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests
+```
 
 ## Data sources
 - IMDb Non-Commercial Datasets (developer.imdb.com/non-commercial-datasets), personal and non-commercial use only.
