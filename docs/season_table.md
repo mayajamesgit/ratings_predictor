@@ -34,8 +34,25 @@ Messy cases:
 
 Series length: 1,335 have 3 seasons, 729 have 4, 1,473 have 5 or more.
 
-Open points for the group:
-- 490 seasons have over 50 episodes (daily shows, soaps). They may behave differently and could be filtered out.
-- 353 seasons started in 2026 and may still be airing, so their ratings may be incomplete. Consider dropping a series' latest season if it's still airing.
+## Example filters (`src/filters.py`)
+
+The season table is left as it is, because the shared split was made from it. Instead, `filter_examples(examples, seasons)` drops some examples after `build_examples`. Every model (M0, M1, M2) should call it right after `build_examples`.
+
+| Rule | Why | Removed |
+|---|---|---|
+| Drop series with any season over **50 episodes** | Daily shows and soaps (491 seasons, 128 series) behave differently from normal series | 128 series, 714 examples |
+| Drop examples whose target season started in **2026** | The season may still be airing, so its rating may be incomplete | 340 examples |
+
+Counts are on `shared/seasons.csv` (IMDb download 2026-11-22). Examples go from 11,986 to **10,932** (3,307 series): 7,497 train, 1,626 validation, 1,809 test.
+
+Effect on M0 (MAE / RMSE):
+
+| Split | Before | After |
+|---|---|---|
+| Train | 0.286 / 0.452 | 0.276 / 0.436 |
+| Validation | 0.282 / 0.433 | 0.273 / 0.419 |
+| Test | 0.280 / 0.436 | 0.268 / 0.414 |
+
+Run `python3 -m src.filters` to print the counts again.
 
 The script prints how many rows each step removes.
