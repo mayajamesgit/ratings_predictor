@@ -50,6 +50,21 @@ Use `build_examples` from `src.examples` to build regression inputs. Join
 `splits/series_split.csv` by `series_id` for every model. Match predictions by
 `(series_id, target_season)` when comparing model errors.
 
+M1 and M2 can use the same ratings-only feature matrix:
+
+```python
+from src.examples import build_examples
+from src.rating_features import rating_features
+
+examples = build_examples(season_table)
+X_ratings = rating_features(examples)
+```
+
+The six columns, in order, are `last_rating`, `mean_rating`, `rating_trend`,
+`rating_change`, `min_rating`, and `max_rating`. Trend is the least-squares
+slope over the observed seasons. Change is the last rating minus the preceding
+rating. The output retains the example index so M2 can align its content rows.
+
 ## Tests
 
 ```bash
