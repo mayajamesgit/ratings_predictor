@@ -54,9 +54,11 @@ M1 and M2 can use the same ratings-only feature matrix:
 
 ```python
 from src.examples import build_examples
+from src.filters import filter_examples
 from src.rating_features import rating_features
 
 examples = build_examples(season_table)
+examples = filter_examples(examples, season_table)
 X_ratings = rating_features(examples)
 ```
 
