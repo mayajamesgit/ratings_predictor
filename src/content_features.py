@@ -47,6 +47,7 @@ def add_gap(feats: pd.DataFrame, seasons: pd.DataFrame) -> pd.DataFrame:
     imdb = imdb.merge(prev.rename(columns={"end_year": "prev_end_year"}),
                       on=["series_id", "season"], how="left")
     imdb["gap_imdb"] = imdb["start_year"] - imdb["prev_end_year"]
+    imdb.loc[imdb["gap_imdb"] < 0, "gap_imdb"] = float("nan")   # bad year data, e.g. IMDb season numbering
 
     feats = feats.merge(imdb[["series_id", "season", "gap_imdb"]],
                         on=["series_id", "season"], how="left")
