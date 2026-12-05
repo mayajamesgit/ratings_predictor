@@ -8,7 +8,7 @@ pip install -r requirements.txt
 ```
 
 ## Getting the data
-Run every command from the project folder, in this order. Data is never committed.
+Run every command from the project folder, in this order. Raw data is never committed.
 
 ```bash
 python3 -m src.download_imdb             # IMDb files into data/raw/ (~1.5 GB)
@@ -16,6 +16,7 @@ python3 scripts/build_season_table.py    # data/processed/seasons.csv (see docs/
 python3 -m src.load_imdb                 # crew and cast tables for content features
 python3 -m src.fetch_tvmaze              # TVmaze summaries, status, season dates (~1 hour, resumable)
 ```
+
 **Shared data.** So that everyone uses identical data, `shared/seasons.csv` and
 `shared/content_features.csv` are committed (built from the IMDb files downloaded on
 2026-11-22 and TVmaze data fetched on 2026-11-23). Copy them into `data/processed/`
@@ -66,6 +67,45 @@ The six columns, in order, are `last_rating`, `mean_rating`, `rating_trend`,
 `rating_change`, `min_rating`, and `max_rating`. Trend is the least-squares
 slope over the observed seasons. Change is the last rating minus the preceding
 rating. The output retains the example index so M2 can align its content rows.
+
+## Models
+
+Run from the project folder after copying the shared data into `data/processed/`.
+
+```bash
+python3 -m src.m1             # M1: ratings only -> shared/m1_predictions.csv
+python3 -m src.m2             # M2: ratings + content -> data/processed/m2_predictions.csv, m2_metrics.json
+python3 -m src.continuation   # continuation classifier -> data/processed/continuation_predictions.csv, continuation_metrics.json
+```
+
+Choices and results for each model are in `docs/` (`m2.md`, `continuation.md`).
+
+## Evaluation
+
+```bash
+# paired bootstrap: is model B's MAE really lower than model A's? (test split by default)
+python3 -m src.evaluation compare data/processed/m0_predictions.csv m0_prediction shared/m1_predictions.csv m1_prediction
+python3 -m src.evaluation compare shared/m1_predictions.csv m1_prediction data/processed/m2_predictions.csv m2_prediction
+
+python3 -m src.ablation        # adds each content feature group to M1 -> data/processed/ablation_results.csv
+python3 -m src.error_analysis  # error by genre and seasons aired, largest misses -> data/processed/error_*.csv, largest_misses.csv
+```
+
+The bootstrap resamples whole series (2,000 rounds), because seasons of the same show are not
+independent. A 95% interval that excludes 0 means the difference is unlikely to be chance.
+Run `src.examples` first, since the comparisons need `m0_predictions.csv`.
+
+## Repository layout
+
+```
+src/       all code (data pipeline, examples and split, models, evaluation)
+scripts/   build_season_table.py
+tests/     unit tests
+docs/      data and model choices for the report
+report/    each member's report section
+shared/    committed data snapshot and M1 predictions
+splits/    the shared train/validation/test split
+```
 
 ## Tests
 
