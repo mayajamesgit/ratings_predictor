@@ -1,0 +1,91 @@
+python 3.14.10, scikit-learn 1.9.1, pandas 3.1.1, numpy 2.5.5
+
+== paired bootstrap, test split ==
+M0 -> M1           MAE 0.2684 -> 0.2586  diff -0.0098  95% CI [-0.0151, -0.0039]  (1809 examples, 501 series)
+M1 -> M2           MAE 0.2586 -> 0.2581  diff -0.0005  95% CI [-0.0029, +0.0019]  (1809 examples, 501 series)
+M0 -> M2           MAE 0.2684 -> 0.2581  diff -0.0103  95% CI [-0.0155, -0.0048]  (1809 examples, 501 series)
+M2 no text -> M2   MAE 0.2582 -> 0.2581  diff -0.0002  95% CI [-0.0014, +0.0012]  (1809 examples, 501 series)
+
+== ablation: ridge, validation ==
+        version    mae  diff_vs_base  ci_low  ci_high
+           base 0.2683        0.0000  0.0000   0.0000
+        + genre 0.2673       -0.0010 -0.0026   0.0005
+    + plot text 0.2681       -0.0002 -0.0011   0.0007
++ crew turnover 0.2679       -0.0004 -0.0018   0.0010
++ episode count 0.2683        0.0000 -0.0000   0.0000
+          + gap 0.2687        0.0004 -0.0007   0.0015
+     all groups 0.2672       -0.0011 -0.0037   0.0015
+
+== ablation: ridge, test ==
+        version    mae  diff_vs_base  ci_low  ci_high
+           base 0.2589        0.0000  0.0000   0.0000
+        + genre 0.2590        0.0001 -0.0014   0.0018
+    + plot text 0.2585       -0.0004 -0.0012   0.0004
++ crew turnover 0.2596        0.0007 -0.0005   0.0020
++ episode count 0.2589       -0.0000 -0.0001   0.0000
+          + gap 0.2584       -0.0005 -0.0014   0.0003
+     all groups 0.2591        0.0002 -0.0022   0.0026
+
+== ablation: gradient boosting, validation ==
+        version    mae  diff_vs_base  ci_low  ci_high
+           base 0.2664        0.0000  0.0000   0.0000
+        + genre 0.2662       -0.0002 -0.0012   0.0008
+    + plot text 0.2667        0.0003 -0.0012   0.0019
++ crew turnover 0.2663       -0.0001 -0.0019   0.0020
++ episode count 0.2655       -0.0008 -0.0022   0.0006
+          + gap 0.2668        0.0004 -0.0013   0.0024
+     all groups 0.2654       -0.0009 -0.0035   0.0019
+
+== ablation: gradient boosting, test ==
+        version    mae  diff_vs_base  ci_low  ci_high
+           base 0.2593        0.0000  0.0000   0.0000
+        + genre 0.2590       -0.0003 -0.0012   0.0006
+    + plot text 0.2581       -0.0011 -0.0031   0.0007
++ crew turnover 0.2581       -0.0012 -0.0034   0.0009
++ episode count 0.2589       -0.0004 -0.0020   0.0012
+          + gap 0.2594        0.0002 -0.0020   0.0025
+     all groups 0.2581       -0.0012 -0.0037   0.0013
+
+== error analysis, test split ==
+M2 (all groups, gradient boosting) MAE 0.2581
+
+by genre:
+             examples  series  m0_mae  m1_mae  m2_mae  m2_bias
+genre                                                         
+Talk-Show          34       7  0.4803  0.4992  0.4949   0.1777
+Horror             61      15  0.3645  0.3261  0.3321   0.0295
+Reality-TV        269      41  0.3492  0.3346  0.3311  -0.0211
+Game-Show         137      19  0.3522  0.3242  0.3207  -0.0610
+Adventure         297      90  0.3091  0.3044  0.3017   0.0010
+Romance           104      35  0.3238  0.3010  0.2932  -0.0095
+Action            219      89  0.2782  0.2807  0.2756   0.0317
+Family            136      42  0.2856  0.2756  0.2742  -0.0086
+Comedy            672     208  0.2615  0.2527  0.2519   0.0245
+Animation         178      69  0.2469  0.2538  0.2500  -0.0181
+Fantasy            82      27  0.2829  0.2602  0.2494   0.0169
+Drama             776     223  0.2468  0.2361  0.2360   0.0117
+Biography          60      12  0.2676  0.2323  0.2332  -0.0403
+Thriller           37      14  0.2447  0.2202  0.2305   0.0363
+Documentary       198      40  0.2421  0.2281  0.2250  -0.0084
+Crime             452     109  0.2130  0.2143  0.2150  -0.0017
+History            73      22  0.2367  0.2041  0.2042  -0.0514
+Mystery           285      49  0.2001  0.1936  0.1929  -0.0306
+Western            30       6  0.1246  0.1232  0.1239  -0.0334
+
+by seasons aired:
+               examples  series  m0_mae  m1_mae  m2_mae  m2_bias
+seasons_aired                                                   
+2                   501     501  0.2828  0.2776  0.2777   0.0051
+3                   309     309  0.2451  0.2375  0.2326  -0.0176
+4-5                 386     221  0.2374  0.2293  0.2316  -0.0029
+6-9                 327     112  0.2540  0.2442  0.2447   0.0186
+10+                 286      41  0.3264  0.3083  0.3023   0.0145
+
+worst 5% of examples = 23% of total absolute error
+
+hand-checked examples (rank among all test examples):
+  tt0239195 season 41: actual 5.93, M0 8.35, M2 8.00, error +2.07, rank 8
+  tt0437741 season 21: actual 4.80, M0 7.34, M2 7.21, error +2.41, rank 5
+  tt2343157 season 12: actual 5.63, M0 6.94, M2 7.02, error +1.39, rank 20
+  tt7767422 season 4: actual 6.90, M0 8.40, M2 8.10, error +1.20, rank 27
+  tt11833388 season 4: actual 5.30, M0 7.96, M2 7.63, error +2.33, rank 6

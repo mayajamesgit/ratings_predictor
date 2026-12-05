@@ -84,19 +84,23 @@ I resample whole series, not single examples, because examples from the same sho
 independent: if a show is unusually hard, all of its seasons are. Resampling single examples
 would make the interval too narrow.
 
+All numbers in this section come from one run of `scripts/report_numbers.py` (Python 3.14.10,
+scikit-learn 1.9.1, pandas 3.1.1, numpy 2.5.5). Other library versions can change the results
+in the third or fourth decimal place.
+
 Results on the test set (1,809 examples from 501 series, after the filters), gradient boosting
 predicting the change from last season:
 
 | Comparison | MAE | Difference | 95% interval |
 |---|---|---|---|
-| M0 → M1 | 0.268 → 0.259 | −0.009 | [−0.015, −0.003] |
-| M1 → M2 | 0.259 → 0.259 | +0.000 | [−0.002, 0.003] |
-| M0 → M2 | 0.268 → 0.259 | −0.009 | [−0.014, −0.004] |
+| M0 → M1 | 0.2684 → 0.2586 | −0.0098 | [−0.0151, −0.0039] |
+| M1 → M2 | 0.2586 → 0.2581 | −0.0005 | [−0.0029, 0.0019] |
+| M0 → M2 | 0.2684 → 0.2581 | −0.0103 | [−0.0155, −0.0048] |
 | M2 without → with plot text | | | includes 0 |
 
-So **M1 is a real improvement on M0** (about 3.4%), but **M2 is not a real improvement on M1**:
-adding all the content features changes the error by about a ten-thousandth of a rating point
-(M2 is in fact very slightly worse), and the interval includes 0.
+So **M1 is a real improvement on M0** (about 3.7%), but **M2 is not a real improvement on M1**:
+adding all the content features lowers the error by only 0.0005 rating points, and the interval
+includes 0.
 
 ## 3. Ablation
 
@@ -113,12 +117,12 @@ Test split, gradient boosting (base MAE 0.2593):
 
 | Added to M1 | MAE | Difference | 95% interval |
 |---|---|---|---|
-| Genre | 0.2586 | −0.0008 | [−0.0016, 0.0002] |
-| Plot text | 0.2583 | −0.0010 | [−0.0029, 0.0008] |
-| Crew turnover | 0.2582 | −0.0011 | [−0.0033, 0.0010] |
-| Episode count | 0.2594 | +0.0001 | [−0.0014, 0.0016] |
-| Gap | 0.2595 | +0.0001 | [−0.0017, 0.0022] |
-| All groups | 0.2594 | +0.0001 | [−0.0023, 0.0026] |
+| Genre | 0.2590 | −0.0003 | [−0.0012, 0.0006] |
+| Plot text | 0.2581 | −0.0011 | [−0.0031, 0.0007] |
+| Crew turnover | 0.2581 | −0.0012 | [−0.0034, 0.0009] |
+| Episode count | 0.2589 | −0.0004 | [−0.0020, 0.0012] |
+| Gap | 0.2594 | +0.0002 | [−0.0020, 0.0025] |
+| All groups | 0.2581 | −0.0012 | [−0.0037, 0.0013] |
 
 **No group helps reliably.** In all four runs (two models × two splits), no group changes the MAE
 by more than about 0.001, and every interval includes 0. The full tables are in
@@ -141,18 +145,18 @@ Unscripted shows are the hardest to predict:
 
 | Genre | Test examples | M2 MAE |
 |---|---|---|
-| Talk show | 34 | 0.50 |
-| Horror | 61 | 0.34 |
+| Talk show | 34 | 0.49 |
+| Horror | 61 | 0.33 |
 | Reality TV | 269 | 0.33 |
 | Game show | 137 | 0.32 |
 | ... | | |
-| Crime | 452 | 0.21 |
+| Crime | 452 | 0.22 |
 | History | 73 | 0.20 |
 | Mystery | 285 | 0.19 |
-| Western | 30 | 0.13 |
+| Western | 30 | 0.12 |
 
 (Only genres with at least 30 test examples. A show can be in several genres.) Talk shows are
-also predicted too high on average (+0.17). A possible reason is that unscripted shows change
+also predicted too high on average (+0.18). A possible reason is that unscripted shows change
 format, hosts and contestants from season to season, so the past seasons say less about the
 next one.
 
@@ -161,10 +165,10 @@ next one.
 | Seasons aired before the target | Test examples | M2 MAE |
 |---|---|---|
 | 2 | 501 | 0.278 |
-| 3 | 309 | 0.235 |
-| 4–5 | 386 | 0.233 |
-| 6–9 | 327 | 0.246 |
-| 10+ | 286 | 0.303 |
+| 3 | 309 | 0.233 |
+| 4–5 | 386 | 0.232 |
+| 6–9 | 327 | 0.245 |
+| 10+ | 286 | 0.302 |
 
 The error is U-shaped. With only 2 seasons of history there's little to go on. It's lowest in the
 middle, and it rises again for long-running shows, which can have late drops and revivals.
@@ -183,21 +187,21 @@ Looking at some of these by hand:
 - **Sex Education, season 4** (8.2, 8.1, 8.4 → 6.9): every model predicted about 8.2–8.4. The
   final season moved to a new setting and lost several main cast members, and our data shows a
   completely new directing team (turnover 1.0) and 75% new writers. M2 predicted slightly lower
-  than M0 (8.09 vs 8.4), but the crew change wasn't enough for it to foresee a 1.5-point drop.
+  than M0 (8.10 vs 8.4), but the crew change wasn't enough for it to foresee a 1.5-point drop.
 - **Vanderpump Rules, season 12** (11 seasons between 6.9 and 8.1 → 5.63): M0 predicted 6.94 and
-  M2 7.06. Season 12 was a reboot with an entirely new cast, with only Lisa Vanderpump returning,
+  M2 7.02. Season 12 was a reboot with an entirely new cast, with only Lisa Vanderpump returning,
   and viewers reacted poorly. None of our features could see this: it's a reality show, so IMDb
   lists no directors or writers and the crew turnover features were empty, and we don't have a
   cast turnover feature.
-- **Survivor, season 41** (40 seasons between 7.0 and 8.3 → 5.93): M0 predicted 8.35 and M2 8.06.
+- **Survivor, season 41** (40 seasons between 7.0 and 8.3 → 5.93): M0 predicted 8.35 and M2 8.00.
   After a 1.4-year pandemic break, the show relaunched as a "new era", shortening the game from 39
   to 26 days and adding many new twists that fans criticized. The writers were unchanged
   (turnover 0.0), so nothing in our features signalled the format change.
 - **Project Runway, season 21** (20 seasons between 6.6 and 7.5 → 4.8): M0 predicted 7.34 and M2
-  7.22. After a 1.9-year break, the show moved from Bravo to Freeform/Disney+ with a returning
+  7.21. After a 1.9-year break, the show moved from Bravo to Freeform/Disney+ with a returning
   host and a new judge, and its audience score on Rotten Tomatoes was 13%. IMDb lists no crew for
   these episodes, so the model saw none of these changes.
-- **Danger Force, season 4** (6.4, 7.3, 8.0 → 5.3): M0 predicted 7.96 and M2 7.60. IMDb splits the
+- **Danger Force, season 4** (6.4, 7.3, 8.0 → 5.3): M0 predicted 7.96 and M2 7.63. IMDb splits the
   show into 4 seasons, while the official listing has 3, so the season dates don't line up and our
   gap feature came out as −4 years. This example shows that some large errors come from IMDb's
   data rather than from the show itself.
@@ -210,7 +214,7 @@ ratings, and our crew features either missed them or were empty for reality show
 The Danger Force example also exposed a bug: the content features dropped negative TVmaze gaps
 but not negative IMDb ones. 81 seasons in 55 shows had a negative gap. I fixed that (negative
 IMDb gaps are now treated as missing), rebuilt `shared/content_features.csv`, and reran every
-result in this section on the corrected data. Sex Education is the 28th-largest miss of 1,809
+result in this section on the corrected data. Sex Education is the 27th-largest miss of 1,809
 after the fix, just outside the saved top 25, but still one of the clearest examples.
 
 ## 5. Limitations

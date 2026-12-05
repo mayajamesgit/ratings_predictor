@@ -76,6 +76,10 @@ number of seasons already aired, and we examine the largest M2 errors by hand.
 
 ## → 5. Results: Quantitative
 
+All numbers in this section come from one run of `scripts/report_numbers.py` (Python 3.14.10,
+scikit-learn 1.9.1, pandas 3.1.1, numpy 2.5.5). Other library versions can change the results
+in the third or fourth decimal place.
+
 Test split: 1,809 examples from 501 series, after the filters. Gradient boosting, predicting the
 change from the previous season.
 
@@ -83,24 +87,24 @@ change from the previous season.
 
 | Comparison | MAE | Difference | 95% interval |
 |---|---|---|---|
-| M0 → M1 | 0.268 → 0.259 | −0.009 | [−0.015, −0.003] |
-| M1 → M2 | 0.259 → 0.259 | +0.000 | [−0.002, 0.003] |
-| M0 → M2 | 0.268 → 0.259 | −0.009 | [−0.014, −0.004] |
+| M0 → M1 | 0.2684 → 0.2586 | −0.0098 | [−0.0151, −0.0039] |
+| M1 → M2 | 0.2586 → 0.2581 | −0.0005 | [−0.0029, 0.0019] |
+| M0 → M2 | 0.2684 → 0.2581 | −0.0103 | [−0.0155, −0.0048] |
 
-M1 improves on M0 by about 3.4%, and the interval excludes 0. M2 does not improve on M1: the
-interval includes 0 (M2 is in fact 0.0001 worse). Removing the plot text from M2 also makes no
-significant difference.
+M1 improves on M0 by about 3.7%, and the interval excludes 0. M2 does not improve on M1: its
+MAE is 0.0005 lower, but the interval includes 0. Removing the plot text from M2 also makes no
+significant difference ([−0.0014, 0.0012]).
 
 **Table B.** Ablation: each content group added to M1 on its own (base MAE 0.2593).
 
 | Added to M1 | MAE | Difference | 95% interval |
 |---|---|---|---|
-| Genre | 0.2586 | −0.0008 | [−0.0016, 0.0002] |
-| Plot text | 0.2583 | −0.0010 | [−0.0029, 0.0008] |
-| Crew turnover | 0.2582 | −0.0011 | [−0.0033, 0.0010] |
-| Episode count | 0.2594 | +0.0001 | [−0.0014, 0.0016] |
-| Gap | 0.2595 | +0.0001 | [−0.0017, 0.0022] |
-| All groups | 0.2594 | +0.0001 | [−0.0023, 0.0026] |
+| Genre | 0.2590 | −0.0003 | [−0.0012, 0.0006] |
+| Plot text | 0.2581 | −0.0011 | [−0.0031, 0.0007] |
+| Crew turnover | 0.2581 | −0.0012 | [−0.0034, 0.0009] |
+| Episode count | 0.2589 | −0.0004 | [−0.0020, 0.0012] |
+| Gap | 0.2594 | +0.0002 | [−0.0020, 0.0025] |
+| All groups | 0.2581 | −0.0012 | [−0.0037, 0.0013] |
 
 No group changes MAE by more than about 0.001, and every interval includes 0. The same holds for
 ridge regression and on the validation split.
@@ -109,29 +113,29 @@ ridge regression and on the validation split.
 
 ## → 5. Results: Qualitative
 
-**By genre.** Unscripted shows are hardest to predict: talk shows (M2 MAE 0.50), horror (0.34),
-reality TV (0.33) and game shows (0.32). The easiest are Western (0.13), mystery (0.19), history
-(0.20) and crime (0.21). (Genres with at least 30 test examples.)
+**By genre.** Unscripted shows are hardest to predict: talk shows (M2 MAE 0.49), horror (0.33),
+reality TV (0.33) and game shows (0.32). The easiest are Western (0.12), mystery (0.19), history
+(0.20) and crime (0.22). (Genres with at least 30 test examples.)
 
 **By seasons already aired.** The error is U-shaped:
 
 | Seasons aired | 2 | 3 | 4–5 | 6–9 | 10+ |
 |---|---|---|---|---|---|
-| M2 MAE | 0.278 | 0.235 | 0.233 | 0.246 | 0.303 |
+| M2 MAE | 0.278 | 0.233 | 0.232 | 0.245 | 0.302 |
 
 It is highest with little history and for long-running shows, and lowest in between.
 
 **Largest misses.** The worst 5% of examples account for 23% of M2's total error. Examples we
 checked by hand (all among the 30 largest of 1,809):
-- *Survivor*, season 41 (40 seasons rated 7.0–8.3 → 5.93; M2 predicted 8.06): relaunched after a
+- *Survivor*, season 41 (40 seasons rated 7.0–8.3 → 5.93; M2 predicted 8.00): relaunched after a
   pandemic break as a "new era" with a shorter game and many new twists.
-- *Project Runway*, season 21 (20 seasons rated 6.6–7.5 → 4.8; M2 7.22): moved networks with a
+- *Project Runway*, season 21 (20 seasons rated 6.6–7.5 → 4.8; M2 7.21): moved networks with a
   returning host and a new judge.
-- *Vanderpump Rules*, season 12 (11 seasons rated 6.9–8.1 → 5.63; M2 7.06): rebooted with an
+- *Vanderpump Rules*, season 12 (11 seasons rated 6.9–8.1 → 5.63; M2 7.02): rebooted with an
   entirely new cast.
-- *Sex Education*, season 4 (8.2, 8.1, 8.4 → 6.9; M2 8.09): final season in a new setting, with
+- *Sex Education*, season 4 (8.2, 8.1, 8.4 → 6.9; M2 8.10): final season in a new setting, with
   several main cast members gone and an entirely new directing team (director turnover 1.0).
-- *Danger Force*, season 4 (6.4, 7.3, 8.0 → 5.3; M2 7.60): IMDb splits the show into four seasons
+- *Danger Force*, season 4 (6.4, 7.3, 8.0 → 5.3; M2 7.63): IMDb splits the show into four seasons
   where the official listing has three, so the season dates were inconsistent and the gap came
   out as −4 years. This example exposed a bug: 81 seasons in 55 shows had negative IMDb gaps,
   which we now treat as missing. All results above use the corrected data.
