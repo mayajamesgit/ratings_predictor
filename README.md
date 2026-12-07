@@ -84,14 +84,40 @@ Choices and results for each model are in `docs/` (`m2.md`, `continuation.md`).
 
 An interactive demo: pick a show from the validation or test set and see its past seasons and
 what M0, M1 and M2 predicted for each season, plus the continuation classifier's chance of
-another season. Run the models above first (at least `src.m2`; `src.continuation` is optional).
+another season.
 
-```bash
-streamlit run demo.py
-```
+Run these from the project folder, in order:
 
-It opens in your browser. `shared/show_names.csv` holds the show names for the dropdown; it was
-made with `python3 scripts/make_show_names.py`.
+1. Install the packages (only needed once, or after `requirements.txt` changes):
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Copy the shared data into `data/processed/`:
+   ```bash
+   mkdir -p data/processed
+   cp shared/*.csv data/processed/
+   ```
+3. Make the M2 predictions (about 30 seconds). The demo needs this.
+   ```bash
+   python3 -m src.m2
+   ```
+4. Make the continuation predictions (about a minute). This one is optional; without it the
+   demo just skips the "Will it get another season?" part. It needs
+   `data/raw/title.episode.tsv.gz`, so run `python3 -m src.download_imdb` first if you don't have it.
+   ```bash
+   python3 -m src.continuation
+   ```
+5. Start the demo:
+   ```bash
+   streamlit run demo.py
+   ```
+   It opens in your browser at http://localhost:8501. Press Ctrl + C in the terminal to stop it.
+
+If you get `streamlit: command not found`, activate your virtual environment first (for example
+`source .venv/bin/activate`), or run `pip install -r requirements.txt` again.
+
+M1's predictions (`shared/m1_predictions.csv`) and the show names (`shared/show_names.csv`, made
+with `python3 scripts/make_show_names.py`) are already committed, so you don't need to make them.
 
 ## Evaluation
 
