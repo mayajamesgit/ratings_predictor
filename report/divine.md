@@ -47,15 +47,16 @@ What M2 uses:
 
 I tried ridge regression and gradient boosting. One thing that helped was predicting the *change* from last season instead of the rating directly, since next season is usually pretty close to the last one.
 
-Results on the test set (average error in IMDb rating points):
+Results on the test set (average error in IMDb rating points, from the group's final run):
 
 | Model | Error |
 |---|---|
-| M0 (repeat last season) | 0.268 |
-| M2 without plot summary | 0.258 |
-| M2 with plot summary | 0.258 |
+| M0 (repeat last season) | 0.2684 |
+| M1 (Kuro's, ratings only) | 0.2586 |
+| M2 without plot summary | 0.2582 |
+| M2 with plot summary | 0.2581 |
 
-The main finding was that **content barely helps** once you already know the past ratings. M2 is about the same as M1. At first I thought something was broken, so I checked that every example actually got its content features (they did, and 92% had a plot summary). Then I checked how much each content feature relates to the change in rating, and they all barely do. The strongest one was the gap since the last season, and even that was tiny. Ridge also picked the strongest setting for shrinking the extra features, which points the same way.
+The main finding was that **content barely helps** once you already know the past ratings. M2 is about the same as M1: Modupe's paired bootstrap gives a 95% interval of [−0.0029, +0.0019] for the difference, which includes 0, so the tiny improvement could just be noise. At first I thought something was broken, so I checked that every example actually got its content features (they did, and 92% had a plot summary). Then I checked how much each content feature relates to the change in rating, and they all barely do. The strongest one was the gap since the last season (correlation −0.06), and even that was tiny. Ridge also picked the strongest setting for shrinking the extra features, which points the same way.
 
 So this ended up being the "null result" we mentioned in the proposal: past ratings already tell you most of what you can know.
 
