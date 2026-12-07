@@ -80,6 +80,19 @@ python3 -m src.continuation   # continuation classifier -> data/processed/contin
 
 Choices and results for each model are in `docs/` (`m2.md`, `continuation.md`).
 
+## Demo
+
+An interactive demo: pick a show from the validation or test set and see its past seasons and
+what M0, M1 and M2 predicted for each season, plus the continuation classifier's chance of
+another season. Run the models above first (at least `src.m2`; `src.continuation` is optional).
+
+```bash
+streamlit run demo.py
+```
+
+It opens in your browser. `shared/show_names.csv` holds the show names for the dropdown; it was
+made with `python3 scripts/make_show_names.py`.
+
 ## Evaluation
 
 ```bash
@@ -99,11 +112,12 @@ Run `src.examples` first, since the comparisons need `m0_predictions.csv`.
 
 ```
 src/       all code (data pipeline, examples and split, models, evaluation)
-scripts/   build_season_table.py
+scripts/   build_season_table.py, report_numbers.py, make_show_names.py
 tests/     unit tests
 docs/      data and model choices for the report
 report/    each member's report section
-shared/    committed data snapshot and M1 predictions
+shared/    committed data snapshot, M1 predictions and show names
+demo.py    the interactive demo
 splits/    the shared train/validation/test split
 ```
 
