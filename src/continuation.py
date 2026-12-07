@@ -15,8 +15,9 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.impute import SimpleImputer
+from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score, roc_auc_score
+from sklearn.metrics import brier_score_loss, f1_score, roc_auc_score
 from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -162,6 +163,38 @@ def main():
                     "f1_continued": round(f1_score(y, guess, pos_label=1), 4),
                 }
             print(name, results[name])
+
+    # ---- fixing the chances for the best model (this is what the demo shows) ----
+    # class_weight="balanced" makes the model act like half the shows end, so all its
+    # chances come out too low (e.g. it says 30% when ~70% of those shows continued).
+    # The ranking is still fine (AUC), only the percentages are off.
+    # Fix: isotonic regression, which learns "when the model says X, the real rate is Y".
+    # To not cheat, we fit it on out-of-fold predictions from the TRAIN set only.
+    best = "ratings + genres + votes / gradient boosting"
+    cols = feature_sets["ratings + genres + votes"]
+    setting = results[best]["setting"]
+    oof = np.zeros(len(train))
+    for train_idx, test_idx in GroupKFold(n_splits=5).split(train[cols], train["label"], train["series_id"]):
+        model = get_model("gradient boosting", setting)
+        model.fit(train[cols].iloc[train_idx], train["label"].iloc[train_idx])
+        oof[test_idx] = model.predict_proba(train[cols].iloc[test_idx])[:, 1]
+    iso = IsotonicRegression(y_min=0, y_max=1, out_of_bounds="clip")
+    iso.fit(oof, train["label"])
+    predictions["chance"] = iso.predict(predictions[best])
+
+    # check: does the average chance now match how often shows really continued?
+    results["calibration"] = {}
+    for s in ["validation", "test"]:
+        part = predictions[predictions["split"] == s]
+        results["calibration"][s] = {
+            "actual_continued_rate": round(part["label"].mean(), 4),
+            "avg_chance_before": round(part[best].mean(), 4),
+            "avg_chance_after": round(part["chance"].mean(), 4),
+            "brier_before": round(brier_score_loss(part["label"], part[best]), 4),  # lower is better
+            "brier_after": round(brier_score_loss(part["label"], part["chance"]), 4),
+            "auc_after": round(roc_auc_score(part["label"], part["chance"]), 4),
+        }
+    print("calibration", results["calibration"])
 
     predictions = predictions[predictions["split"] != "train"]
     predictions.to_csv(PROCESSED_DIR / "continuation_predictions.csv", index=False)

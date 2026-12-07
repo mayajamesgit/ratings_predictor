@@ -113,6 +113,12 @@ Test results:
 
 Gradient boosting did much better than logistic regression, which tells me the patterns aren't simple straight lines. Genres helped a lot, and votes helped a bit more. Catching shows that end is still hard, though. A lot of shows end even with good ratings, for reasons that aren't in our data, like budget or the story just being finished.
 
+### Fixing the chances
+
+When I built the demo, I noticed the "chance of another season" was really low for most shows, even ones that obviously kept going. My first thought was that the model hadn't learned much. But when I compared what it said to what actually happened, the pattern was clear: when it said about 30%, around 69% of those shows actually continued. It was ranking shows well (that's what the AUC measures), but the percentages themselves were too low.
+
+The cause was `class_weight="balanced"`. It stopped the model from always saying "continued", but it also made the model act like half of all shows end. To fix the numbers without changing the model, I added isotonic regression, which learns "when the model says X, the real rate is Y". I fit it on out-of-fold predictions from the training shows only, so the test set isn't used. After that, the average chance on the test set is 85%, against a real rate of 86%, and the Brier score (how far off the chances are, lower is better) went from 0.172 to 0.103. The AUC stayed at 0.82.
+
 ## 5. Limitations
 
 - IMDb ratings and votes are what they are today, not what they were when each season aired. Shows that kept going may have picked up more votes on older seasons later, which could make the classifier look a bit better than it really is.

@@ -40,8 +40,11 @@ def load_data():
     cont = None
     if os.path.exists("data/processed/continuation_predictions.csv"):
         cont = pd.read_csv("data/processed/continuation_predictions.csv", dtype={"series_id": str})
-        cont = cont[["series_id", "season", "label", "ratings + genres + votes / gradient boosting"]]
-        cont.columns = ["series_id", "season", "label", "chance"]
+        # "chance" is the fixed (calibrated) chance, see src/continuation.py
+        if "chance" not in cont.columns:
+            cont = None
+        else:
+            cont = cont[["series_id", "season", "label", "chance"]]
 
     return seasons, names, preds, cont
 
@@ -64,9 +67,12 @@ examples = {
     "The Office": "tt0386676",
     "The Walking Dead": "tt1520211",
     "The Big Bang Theory": "tt0898266",
-    "Survivor (big miss)": "tt0239195",
-    "Sex Education (big miss)": "tt7767422",
-    "Project Runway (big miss)": "tt0437741",
+}
+# shows from the error analysis where all the models missed badly (season to look at)
+big_misses = {
+    "Survivor (season 41)": "tt0239195",
+    "Sex Education (season 4)": "tt7767422",
+    "Project Runway (season 21)": "tt0437741",
 }
 
 if "show" not in st.session_state:
@@ -93,6 +99,12 @@ st.sidebar.button("🎲 Random show", on_click=pick_random)
 
 st.sidebar.write("**Try one of these:**")
 for text, show_id in examples.items():
+    st.sidebar.button(text, on_click=pick_show, args=(id_to_label[show_id],))
+
+st.sidebar.write("**Big misses:**")
+st.sidebar.caption("These are rare (only about 3% of guesses are off by more than 1 point), "
+                   "but they're interesting. Move the slider to the season in brackets.")
+for text, show_id in big_misses.items():
     st.sidebar.button(text, on_click=pick_show, args=(id_to_label[show_id],))
 
 show_id = label_to_id[st.session_state["show"]]
@@ -124,17 +136,14 @@ lines = alt.Chart(chart_long).mark_line(point=True).encode(
     color=alt.Color("Line:N", title=""),
     tooltip=["season", "Line", alt.Tooltip("Rating:Q", format=".2f")],
 )
-st.altair_chart(lines, use_container_width=True)
+st.altair_chart(lines, width="stretch")
 st.caption("There are no predictions for seasons 1 and 2, since a model needs at least 2 past seasons. "
            "Some later seasons can also be missing (long-season shows and 2026 seasons were filtered out).")
 
 # pick one season to look at closely
 st.subheader("Look at one season")
 target_options = list(show_preds["target_season"])
-# start on the season M2 got most wrong, since that's usually the interesting one
-worst = show_preds.loc[(show_preds["m2_prediction"] - show_preds["target_rating"]).abs().idxmax(), "target_season"]
-target = st.select_slider("Season to predict (starts on the one M2 got most wrong)",
-                          options=target_options, value=worst)
+target = st.select_slider("Season to predict", options=target_options, value=target_options[-1])
 
 row = show_preds[show_preds["target_season"] == target].iloc[0]
 history = show_seasons[show_seasons["season"] < target]
@@ -163,7 +172,8 @@ if min(errors.values()) > 1:
 # chance of another season
 if cont is not None:
     st.subheader("Will it get another season?")
-    st.write("From the continuation classifier (gradient boosting with ratings, genres and votes).")
+    st.write("From the continuation classifier (gradient boosting with ratings, genres and votes). "
+             "For reference, about 85% of seasons in the test set got another season.")
     show_cont = cont[cont["series_id"] == show_id].sort_values("season")
     if len(show_cont) == 0:
         st.write("No continuation predictions for this show.")
@@ -186,4 +196,5 @@ with st.expander("See all the numbers"):
 
 st.divider()
 st.caption("Overall on the test set (average error in rating points): M0 0.268, M1 0.259, M2 0.258. "
+           "M2's typical miss is 0.17 points, and 87% of its guesses are within 0.5 points. "
            "Data from IMDb and TVmaze.")
