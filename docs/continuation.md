@@ -57,6 +57,19 @@ Validation results are in `continuation_metrics.json` and look about the same.
 - Adding genres helped a lot. Adding votes helped a little.
 - Catching shows that end is still hard (F1 around 0.44). A lot of shows end even when their ratings are good, for reasons we can't see in the data, like budget or the story being finished.
 
+## Fixing the chances (calibration)
+
+When I looked at the demo, the "chance of another season" numbers seemed really low, even for shows that clearly kept going. It turns out `class_weight="balanced"` makes the model act like half of all shows end, so every chance gets pulled down. For example, when it said about 30%, around 69% of those shows actually continued.
+
+The model was still good at *ranking* shows (which is what AUC measures), only the percentages were off. So I added a step that fixes the numbers: isotonic regression learns "when the model says X, the real rate is Y". To not cheat, it learns this from out-of-fold predictions on the train set only. The fixed number is the `chance` column in `continuation_predictions.csv`, and it's what the demo shows. The results table above doesn't change.
+
+| Test set | Before | After |
+|---|---|---|
+| Average chance | 64% | 85% |
+| Shows that really continued | 86% | 86% |
+| Brier score (lower is better) | 0.172 | 0.103 |
+| AUC | 0.822 | 0.821 |
+
 ## Limitations
 
 - Votes and genres are what IMDb shows today, not what they were when the show was renewed or cancelled. Shows that kept going may have gotten more votes later, which could make the model look a bit better than it really is.

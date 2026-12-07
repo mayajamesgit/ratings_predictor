@@ -281,6 +281,12 @@ relationship isn't linear. Genres help the most, and votes add a little. Shows t
 hard to catch (F1 0.44): many end with good ratings, for reasons that aren't in the data, such as
 budget or the story being finished.
 
+**Calibration.** Balanced class weights make the predicted chances too low (the model behaves as
+if half of all shows end): when it said about 30%, 69% of those shows continued. The ranking is
+unaffected, so we fix the chances with isotonic regression fitted on out-of-fold predictions from
+the training series. On the test set the average chance goes from 64% to 85% (real rate 86%),
+the Brier score from 0.172 to 0.103, and AUC stays at 0.82. The demo shows the calibrated chance.
+
 ---
 
 ## → 6. Discussion: Limitations (Divine's points)
