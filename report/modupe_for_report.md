@@ -184,8 +184,8 @@ version, with more detail, stays in `report/divine.md`.
 **Divine Jojolola** built the season-level table (joining IMDb episodes to their ratings,
 dropping low-vote episodes and handling missing season numbers, specials, year-numbered seasons
 and gaps), added the example filters for long-season shows and seasons still airing, built M2
-(ratings plus content features and plot text), built the continuation classifier, and wrote the
-corresponding parts of the report.
+(ratings plus content features and plot text), built the continuation classifier, built the interactive
+demo, and wrote the corresponding parts of the report.
 
 ---
 
