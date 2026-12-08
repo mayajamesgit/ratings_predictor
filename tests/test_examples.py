@@ -102,7 +102,7 @@ class ExampleTests(unittest.TestCase):
             (show, number, rating)
             for show in ["tt001", "tt002", "tt003"]
             for number, rating in enumerate([7.0, 7.4, 7.2, 7.8], start=1)
-        ])
+        ]).assign(n_episodes=10, start_year=2019)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "seasons.csv"
@@ -147,7 +147,7 @@ class ExampleTests(unittest.TestCase):
             (f"tt{show:03}", season, 7)
             for show in range(21)
             for season in (1, 2, 3)
-        ])
+        ]).assign(n_episodes=10, start_year=2019)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "seasons.csv"
@@ -170,6 +170,33 @@ class ExampleTests(unittest.TestCase):
 
             subprocess.run(command + ["--regenerate-split"], check=True, capture_output=True)
             self.assertEqual(set(pd.read_csv(split)["series_id"]), set(table["series_id"]))
+
+    def test_m0_command_uses_the_shared_forecast_filters(self):
+        shows = ["tt001", "tt002", "tt003", "tt004"]
+        table = season_table([
+            (show, season, 7.0)
+            for show in shows
+            for season in (1, 2, 3, 4)
+        ]).assign(n_episodes=10, start_year=2019)
+        table.loc[table["series_id"].eq("tt004") & table["season"].eq(1), "n_episodes"] = 51
+        table.loc[table["series_id"].eq("tt003") & table["season"].eq(4), "start_year"] = 2026
+        split = pd.DataFrame({
+            "series_id": shows, "split": ["train", "validation", "test", "test"],
+        })
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            table.to_csv(root / "seasons.csv", index=False)
+            split.to_csv(root / "shared.csv", index=False)
+            subprocess.run([
+                sys.executable, "-m", "src.examples", str(root / "seasons.csv"),
+                "--series-split", str(root / "shared.csv"), "--output-dir", str(root),
+            ], check=True, capture_output=True)
+            predictions = pd.read_csv(root / "m0_predictions.csv")
+            self.assertEqual(len(predictions), 5)
+            self.assertEqual(predictions.loc[predictions["split"].eq("test"),
+                                             ["series_id", "target_season"]].values.tolist(),
+                             [["tt003", 3]])
+            pd.testing.assert_frame_equal(pd.read_csv(root / "series_split.csv"), split)
 
     def test_stale_rerun_cannot_restore_replaced_split(self):
         with tempfile.TemporaryDirectory() as tmp:

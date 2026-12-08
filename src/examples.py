@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
 
+from src.filters import filter_examples
 from src.paths import PROCESSED_DIR
 
 
@@ -215,7 +216,10 @@ def main() -> None:
     args = parser.parse_args()
 
     table = pd.read_csv(args.season_csv, dtype={"series_id": "string"}, na_values=[r"\N"])
-    examples = build_examples(table)
+    missing = {"n_episodes", "start_year"}.difference(table.columns)
+    if missing:
+        parser.error(f"Missing season columns for the shared filters: {', '.join(sorted(missing))}")
+    examples = filter_examples(build_examples(table), table, verbose=False)
     if examples.empty:
         parser.error("The season table produced no eligible forecasting examples")
 

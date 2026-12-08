@@ -29,15 +29,15 @@ Only rebuild them if the whole group agrees, because that changes the shared spl
 
 ## Examples and M0 baseline
 
-After building `data/processed/seasons.csv`, run the baseline from the project folder
-using the shared split:
+Run the baseline from the project folder using the shared season table and split.
 
 ```bash
-python3 -m src.examples --series-split splits/series_split.csv
+python3 -m src.examples shared/seasons.csv --series-split splits/series_split.csv
 ```
 
 Each example uses the mean ratings of seasons 1 through N to predict season N+1.
-M0 predicts the rating of season N. The command writes `series_split.csv`,
+M0 predicts the rating of season N. The command applies the same forecast filters
+as M1 and M2 before writing `series_split.csv`,
 `m0_predictions.csv` and `m0_metrics.json` to `data/processed/`.
 
 **Shared split.** `splits/series_split.csv` is committed to the repo so that everyone
@@ -128,11 +128,17 @@ python3 -m src.evaluation compare shared/m1_predictions.csv m1_prediction data/p
 
 python3 -m src.ablation        # adds each content feature group to M1 -> data/processed/ablation_results.csv
 python3 -m src.error_analysis  # error by genre and seasons aired, largest misses -> data/processed/error_*.csv, largest_misses.csv
+python3 -m src.sensitivity     # temporal and five-season M0/M1 checks -> data/processed/sensitivity_metrics.json
 ```
 
 The bootstrap resamples whole series (2,000 rounds), because seasons of the same show are not
 independent. A 95% interval that excludes 0 means the difference is unlikely to be chance.
 Run `src.examples` first, since the comparisons need `m0_predictions.csv`.
+
+The sensitivity command uses the committed data and predictions. The temporal
+check defaults to a 2020 cutoff and tunes M1 using pre-cutoff targets only. The
+five-season check scores the existing test predictions for shows with at least
+five eligible seasons, including their earlier forecasts.
 
 ## Repository layout
 

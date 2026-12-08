@@ -10,6 +10,13 @@ from src.paths import ROOT
 from src.rating_features import rating_features
 
 
+M1_CANDIDATES = (
+    ("ridge", make_ridge, [(alpha,) for alpha in (0.1, 1, 10, 100, 1000)]),
+    ("gradient boosting", make_gb, [(rate, leaves) for rate in (0.03, 0.1)
+                                    for leaves in (15, 31)]),
+)
+
+
 def train_m1(seasons, split):
     examples = filter_examples(build_examples(seasons), seasons)
     examples = examples.merge(split, on="series_id", how="left", validate="many_to_one")
@@ -21,14 +28,9 @@ def train_m1(seasons, split):
     test = examples["split"].eq("test")
     target_change = examples.loc[train, "target_rating"] - features.loc[train, "last_rating"]
 
-    candidates = [
-        ("ridge", make_ridge, [(alpha,) for alpha in (0.1, 1, 10, 100, 1000)]),
-        ("gradient boosting", make_gb, [(rate, leaves) for rate in (0.03, 0.1)
-                                        for leaves in (15, 31)]),
-    ]
     models = {}
     validation_mae = {}
-    for name, factory, grid in candidates:
+    for name, factory, grid in M1_CANDIDATES:
         params, _ = tune(factory, grid, features.loc[train], target_change,
                          examples.loc[train, "series_id"])
         model = factory(*params).fit(features.loc[train], target_change)
